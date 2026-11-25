@@ -11,7 +11,8 @@
     6. Encabezados de sección
     7. Categorías .................. 3 tarjetas grandes del inicio
     8. Muestras de colección (inicio)
-    9. Tarjeta de producto ......... foto en arco, tallas, cantidad, Agregar
+    9. Tarjeta de producto ......... foto, nombre y precio + ventana de detalle
+                                    (talla, cantidad, materiales, Agregar / Comprar)
    10. Beneficios
    11. Footer (pie de página)
    12. Páginas de colección ........ caballero, dama y niños
@@ -158,10 +159,11 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 
 /* ---------- Categorías ---------- */
 .home-categories { padding-top: 90px; padding-bottom: 90px; }
-.category-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px; }
+/* Tres cuadros del mismo ancho y alto, alineados arriba y abajo */
+.category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .category-tile { height: 440px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: end; padding: 28px; border-radius: var(--radius-lg); color: var(--white); background: var(--denim); isolation: isolate; transition-property: opacity, transform, box-shadow; }
 /* La tarjeta del medio baja 40px para dar un efecto escalonado */
-.category-tile:nth-child(2) { --delay: 90ms; margin-top: 40px; }
+.category-tile:nth-child(2) { --delay: 90ms; }
 .category-tile:nth-child(3) { --delay: 180ms; }
 .category-tile:hover { box-shadow: var(--shadow-lg); }
 .category-tile::after { content: ""; position: absolute; inset: 35% 0 0; z-index: -1; background: linear-gradient(0deg, rgba(10, 22, 50, .85), transparent); }
@@ -176,52 +178,135 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .home-collection { padding: 88px 0; }
 .home-collection-alt { margin-inline: 14px; border-radius: var(--radius-lg); background: var(--surface); }
 .collection-cta { display: flex; justify-content: center; margin-top: 44px; }
+/* Encabezado de cada sección del inicio (.heading-detail):
+   título grande con raya azul debajo | línea vertical | descripción en dos líneas */
+.heading-detail { justify-content: flex-start; align-items: center; gap: 30px; }
+.heading-detail h2 { font-size: clamp(32px, 4.2vw, 54px); }
+.heading-detail h2::after { content: ""; display: block; width: 120px; height: 6px; margin-top: 16px; border-radius: 6px; background: linear-gradient(90deg, var(--denim), var(--lime)); }
+.heading-detail > p { max-width: 400px; margin: 0; padding: 4px 0 4px 30px; border-left: 2px solid var(--surface-line); color: #34465f; font-size: 18px; line-height: 1.55; }
+/* Detalle del jean: ilustración de la tela (assets/img/detalle-jean.svg: costuras, presilla,
+   remache y etiqueta de cuero) arriba a la derecha de la sección. Se desvanece hacia la
+   izquierda y hacia abajo con una máscara. Las tarjetas y los textos quedan por encima. */
+.home-collection { position: relative; overflow: hidden; }
+.home-collection > .section-wrap { position: relative; z-index: 1; }
+.denim-detail { position: absolute; top: 0; right: 0; width: min(40%, 580px); aspect-ratio: 640 / 340; background: url("../img/detalle-jean.svg") right top / cover no-repeat; pointer-events: none; -webkit-mask-image: radial-gradient(115% 120% at 100% 0%, #000 34%, transparent 70%); mask-image: radial-gradient(115% 120% at 100% 0%, #000 34%, transparent 70%); }
+/* Tono de la tela en cada sección: caballero índigo, dama un poco más claro, niños más claro */
+.denim-detail-dama { filter: brightness(1.16) saturate(.9); }
+.denim-detail-ninos { filter: brightness(1.3) saturate(.82); }
+@media (max-width: 1024px) {
+  .heading-detail { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .heading-detail > p { padding: 0; border-left: 0; }
+  .denim-detail { width: 52%; }
+}
+@media (max-width: 720px) {
+  .denim-detail { display: none; }
+}
 
-/* ---------- Tarjeta de producto ---------- */
+/* ---------- Tarjeta de producto ----------
+   Foto, nombre, descripción corta, precio y botón "Ver detalles" (abre la ventana de detalle). */
 .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 20px; }
 /* Cada tarjeta: fondo blanco, se levanta al pasar el mouse (translate) */
-.product-card { min-width: 0; display: flex; flex-direction: column; padding: 10px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow-sm); transition: opacity .7s var(--ease), transform .7s var(--ease), translate .35s var(--ease), box-shadow .35s ease; transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0s, 0s; }
+.product-card { min-width: 0; display: flex; flex-direction: column; padding: 12px; border-radius: var(--radius); background: var(--white); box-shadow: var(--shadow-sm); transition: opacity .7s var(--ease), transform .7s var(--ease), translate .35s var(--ease), box-shadow .35s ease; transition-delay: var(--delay, 0ms), var(--delay, 0ms), 0s, 0s; }
 .product-card:hover { translate: 0 -6px; box-shadow: var(--shadow); }
-/* Foto en forma de ARCO: esquinas de arriba muy redondeadas (160px) y de abajo pequeñas */
-.product-photo { aspect-ratio: 4 / 5; position: relative; overflow: hidden; border-radius: 160px 160px var(--radius-sm) var(--radius-sm); background: var(--surface); }
+/* Foto con esquinas redondeadas y la referencia (JS-CAB-001) abajo en el centro; al hacer clic también abre el detalle */
+.product-photo { aspect-ratio: 4 / 5; position: relative; overflow: hidden; border-radius: 16px; background: var(--surface); cursor: pointer; }
 .product-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
 .product-card:hover .product-photo img { transform: scale(1.06); }
-.product-ref { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.product-ref { position: absolute; left: 50%; bottom: 12px; translate: -50% 0; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
 /* Etiqueta sobre la foto: "¡Últimas unidades!" */
-.stock-badge { position: absolute; left: 50%; top: 18px; translate: -50% 0; padding: 5px 11px; border-radius: 999px; color: var(--white); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.stock-badge { position: absolute; left: 50%; top: 14px; translate: -50% 0; padding: 5px 11px; border-radius: 999px; color: var(--white); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .stock-badge.stock-low { background: var(--warn); }
-.stock-badge.stock-out { background: var(--danger); }
-.product-info { display: flex; flex: 1; flex-direction: column; padding: 16px 6px 6px; }
-.product-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.product-head h3 { min-width: 0; margin: 0; overflow: hidden; font: 800 17px/1.25 var(--heading); text-overflow: ellipsis; white-space: nowrap; }
-.product-price { flex: none; color: var(--denim); font: 800 17px var(--heading); }
-.product-info > p { margin: 6px 0 14px; color: var(--muted); font-size: 14px; line-height: 1.45; }
-.size-picker { margin-top: auto; }
-.picker-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+/* Textos de la tarjeta: el precio y el botón quedan siempre abajo, alineados entre tarjetas */
+.product-info { display: flex; flex: 1; flex-direction: column; padding: 14px 4px 2px; }
+.product-name { margin: 0; overflow: hidden; font: 800 17px/1.25 var(--heading); text-overflow: ellipsis; white-space: nowrap; }
+/* Descripción corta: máximo 2 líneas */
+.product-desc { display: -webkit-box; margin: 4px 0 10px; overflow: hidden; color: var(--muted); font-size: 14px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.product-price { margin-top: auto; color: var(--denim-deep); font: 800 22px var(--heading); }
+/* Botón "Ver detalles" */
+.product-button { width: 100%; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--denim-deep); color: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .25s, transform .2s var(--ease); }
+.product-button:hover { background: var(--denim); }
+.product-button:active { transform: scale(.97); }
+
+/* ---------- Ventana de detalle del producto ----------
+   <dialog class="product-modal"> que crea carrito.js. Aparece CENTRADA en la pantalla
+   (position: fixed + inset: 0 + margin: auto) con un tamaño fijo: foto a la izquierda y, a la
+   derecha, la compra y la ficha técnica, que se desplazan por dentro sin mover la ventana. */
+.product-modal { position: fixed; inset: 0; width: min(980px, calc(100% - 48px)); height: min(680px, calc(100% - 48px)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-lg); background: var(--white); color: var(--ink); box-shadow: var(--shadow-lg); }
+.product-modal[open] { animation: modal-in .32s var(--ease); }
+.product-modal::backdrop { background: rgba(16, 29, 59, .55); backdrop-filter: blur(4px); }
+.product-modal[open]::backdrop { animation: fade-in .25s ease; }
+/* Botón × arriba a la derecha ("sticky": en celular sigue visible al bajar; el margen negativo evita que empuje el contenido) */
+.modal-close { position: sticky; top: 14px; z-index: 3; width: 42px; height: 42px; display: grid; place-items: center; margin: 14px 14px -56px auto; padding: 0; border: 0; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-sm); color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; transition: transform .2s var(--ease), background .2s; }
+.modal-close:hover { background: var(--surface); transform: rotate(90deg); }
+.pm-layout { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); }
+.pm-photo { position: relative; margin: 16px 0 16px 16px; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+.pm-photo img { width: 100%; height: 100%; object-fit: cover; }
+/* Columna derecha: se desplaza por dentro (la ventana no cambia de tamaño ni de lugar) */
+.pm-info { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 30px 30px 26px; }
+.pm-info h2 { margin: 8px 0 4px; padding-right: 44px; font: 800 clamp(26px, 3vw, 32px)/1.1 var(--heading); }
+.pm-price { display: block; color: var(--denim-deep); font: 800 26px var(--heading); }
+.pm-description { margin: 8px 0 22px; color: var(--muted); line-height: 1.55; }
+/* Cantidad a la izquierda y total a pagar a la derecha */
+.pm-qty { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.pm-subtotal { display: flex; flex-direction: column; align-items: flex-end; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pm-subtotal strong { color: var(--ink); font: 800 22px var(--heading); letter-spacing: 0; text-transform: none; }
+.pm-info .add-button { width: 100%; flex: none; }
+/* Cuadro verde que aparece al agregar: "Finalizar compra" o "Seguir comprando" */
+.pm-added { margin-top: 14px; padding: 16px; border: 1.5px solid #bfe3c9; border-radius: var(--radius-sm); background: #eef8f1; animation: rise-in .35s var(--ease) both; }
+.pm-added p { margin: 0 0 12px; color: #1f5c38; font-size: 14px; line-height: 1.5; }
+.pm-added small { display: block; color: var(--muted); font-size: 13px; }
+.pm-added-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pm-added-actions .button { flex: 1 1 160px; min-height: 46px; }
+.pm-keep { flex: 1 1 140px; min-height: 46px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; transition: border-color .2s; }
+.pm-keep:hover { border-color: var(--denim); }
+/* Bloques plegables de la ficha técnica (Materiales, Elaboración, Corte y medidas, Cuidados) */
+.pm-specs { margin-top: 26px; border-top: 1px solid var(--line); }
+.pm-specs details { border-bottom: 1px solid var(--line); }
+.pm-specs summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 2px; font: 800 15px var(--heading); list-style: none; cursor: pointer; }
+.pm-specs summary::-webkit-details-marker { display: none; }
+.pm-specs summary::after { content: "+"; width: 20px; color: var(--denim); font-size: 22px; font-weight: 600; text-align: center; }
+.pm-specs details[open] summary::after { content: "−"; } /* abierto: muestra − (cerrado: +) */
+.pm-specs ul, .pm-specs ol, .pm-specs dl { margin: 0 0 18px; }
+.pm-subtitle { margin: 0 0 10px; color: var(--muted); font: 800 12px var(--heading); letter-spacing: .08em; text-transform: uppercase; }
+/* Composición: fibra, porcentaje y barra proporcional */
+.pm-composition { display: grid; gap: 10px; padding: 0; list-style: none; }
+.pm-composition li { position: relative; display: flex; justify-content: space-between; padding-bottom: 8px; font-size: 14px; }
+.pm-composition li::after, .pm-composition i { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 4px; }
+.pm-composition li::after { right: 0; background: var(--surface); }
+.pm-composition i { z-index: 1; background: linear-gradient(90deg, var(--denim-deep), var(--lime)); }
+.pm-facts { display: grid; gap: 10px; }
+.pm-facts div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; font-size: 14px; }
+.pm-facts dt { color: var(--muted); font-weight: 600; }
+.pm-facts dd { margin: 0; line-height: 1.45; }
+/* Pasos de elaboración numerados (1 → 6) */
+.pm-steps { display: grid; gap: 14px; padding: 0; list-style: none; counter-reset: paso; }
+.pm-steps li { position: relative; display: grid; gap: 2px; padding-left: 40px; font-size: 14px; line-height: 1.45; counter-increment: paso; }
+.pm-steps li::before { content: counter(paso); position: absolute; left: 0; top: -2px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--denim-deep); font-size: 12px; font-weight: 800; }
+.pm-steps span { color: var(--muted); }
+.pm-list { display: grid; gap: 8px; padding-left: 20px; font-size: 14px; line-height: 1.45; }
+.pm-list li::marker { color: var(--lime); }
 /* Botones de talla: el elegido (aria-pressed=true) va en azul oscuro; los agotados (.is-soldout) tachados */
-.size-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.size-chip { min-width: 36px; height: 36px; padding: 0 8px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s var(--ease); }
+.picker-label { display: block; margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.size-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.size-chip { min-width: 46px; height: 46px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s var(--ease); }
 .size-chip:hover:not(.is-soldout) { border-color: var(--denim); transform: translateY(-2px); }
 .size-chip[aria-pressed="true"] { border-color: var(--denim-deep); background: var(--denim-deep); color: var(--white); }
 .size-chip.is-soldout { color: #a3b1c4; text-decoration: line-through; cursor: not-allowed; background: var(--paper); }
 /* Si intentan agregar sin talla, las tallas se sacuden */
 .needs-size .size-chips { animation: shake .45s ease; }
 .needs-size .size-chip:not(.is-soldout) { border-color: var(--warn); }
-.stock-note { display: block; min-height: 20px; margin: 8px 0 12px; color: var(--muted); font-size: 13px; }
+.stock-note { display: block; min-height: 20px; margin: 10px 0 18px; color: var(--muted); font-size: 14px; }
 .stock-note.stock-ok { color: var(--ok); }
 .stock-note.stock-low { color: var(--warn); font-weight: 700; }
-.product-actions { display: flex; gap: 8px; }
 /* Selector de cantidad  −  1  +  */
-.qty-stepper { flex: none; display: inline-flex; align-items: center; height: 46px; padding: 3px; border-radius: 999px; background: var(--surface); }
-.qty-stepper button { width: 38px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 18px; font-weight: 700; cursor: pointer; transition: background .2s; }
+.qty-stepper { flex: none; display: inline-flex; align-items: center; height: 52px; padding: 4px; border-radius: 999px; background: var(--surface); }
+.qty-stepper button { width: 42px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 18px; font-weight: 700; cursor: pointer; transition: background .2s; }
 .qty-stepper button:hover:not(:disabled) { background: var(--white); }
 .qty-stepper button:disabled { opacity: .35; cursor: not-allowed; }
-.qty-stepper output { min-width: 24px; text-align: center; font-weight: 800; }
-/* Botón Agregar: cambia a verde (.is-added) por un momento al agregar */
-.add-button { flex: 1; min-width: 0; height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--denim-deep); color: var(--white); font-size: 14px; font-weight: 700; cursor: pointer; transition: background .25s, transform .2s var(--ease); }
-.add-button span { transition: transform .25s var(--ease); }
+.qty-stepper output { min-width: 28px; text-align: center; font-weight: 800; }
+/* Botón Agregar al carrito: cambia a verde (.is-added) por un momento al agregar */
+.add-button { flex: 1; min-width: 0; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--denim-deep); color: var(--white); font-size: 15px; font-weight: 700; cursor: pointer; transition: background .25s, transform .2s var(--ease); }
 .add-button:hover:not(:disabled) { background: var(--denim); }
-.add-button:hover span { transform: translateX(4px); }
 .add-button:active { transform: scale(.97); }
 .add-button.is-added { background: var(--ok); }
 .add-button:disabled { background: #a3b1c4; cursor: not-allowed; }
@@ -392,7 +477,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .site-header { padding-inline: 24px; }
   .main-nav a { padding: 8px 12px; }
   .category-tile { height: 340px; padding: 20px; }
-  .category-tile:nth-child(2) { margin-top: 0; }
   .cart-layout, .checkout-layout { grid-template-columns: 1fr; gap: 28px; }
   .checkout-summary { position: static; }
   .footer-main { grid-template-columns: 1fr 1fr; }
@@ -439,21 +523,22 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   .collection-cta { margin-top: 30px; }
   .collection-cta .button { width: 100%; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
-  .product-card { padding: 6px; border-radius: 18px; }
-  .product-photo { border-radius: 100px 100px 10px 10px; }
-  .product-info { padding: 12px 4px 4px; }
-  .product-head { flex-direction: column; gap: 2px; }
-  .product-head h3 { width: 100%; font-size: 15px; }
-  .product-price { font-size: 16px; }
-  .product-info > p { display: none; }
-  .product-ref { font-size: 10px; }
-  .picker-label { margin-top: 10px; }
-  .size-chip { min-width: 32px; height: 32px; padding: 0 6px; font-size: 12px; }
-  .size-chips { gap: 4px; }
-  .stock-note { font-size: 12px; }
-  .product-actions { flex-direction: column; }
-  .qty-stepper { justify-content: space-between; height: 42px; }
-  .add-button { flex: none; height: 44px; }
+  .product-card { padding: 7px; border-radius: 18px; }
+  .product-photo { border-radius: 12px; }
+  .product-info { padding: 10px 3px 2px; }
+  .product-name { font-size: 14px; }
+  .product-desc { margin-bottom: 6px; font-size: 12px; }
+  .product-price { font-size: 17px; }
+  .product-button { height: 40px; gap: 6px; margin-top: 8px; padding: 0 8px; font-size: 13px; }
+  .product-ref { bottom: 8px; padding: 4px 8px; font-size: 10px; }
+  /* En celular la ventana sigue centrada, pero en una sola columna (foto arriba) y se desplaza completa */
+  .product-modal { width: calc(100% - 24px); height: auto; max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius); }
+  .modal-close { top: 10px; margin: 10px 10px -52px auto; }
+  .pm-layout { height: auto; display: block; }
+  .pm-photo { height: 300px; margin: 0; border-radius: 0; }
+  .pm-info { overflow: visible; padding: 20px 18px 22px; }
+  .pm-info h2 { padding-right: 0; }
+  .pm-facts div { grid-template-columns: 1fr; gap: 2px; }
   .benefits { grid-template-columns: 1fr; gap: 12px; padding-top: 56px; padding-bottom: 56px; }
   .site-footer { padding: 40px 20px 0; border-radius: 26px 26px 0 0; }
   .footer-main { grid-template-columns: 1fr 1fr; gap: 26px 16px; padding-bottom: 32px; }
@@ -705,7 +790,6 @@ a.forgot-back { display: block; text-align: center; }
 .soldout-overlay { position: absolute; inset: auto 12px 46px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px; border-radius: 16px; background: rgba(167, 70, 46, .94); color: var(--white); text-align: center; box-shadow: var(--shadow); }
 .soldout-overlay strong { font: 800 18px var(--heading); letter-spacing: .08em; text-transform: uppercase; }
 .soldout-overlay small { font-size: 12px; opacity: .9; }
-.product-card.is-soldout .size-chips { opacity: .6; }
 .stock-note.stock-out { color: var(--danger); font-weight: 700; }
 .size-chip.shake { animation: shake .45s ease; }
 .cart-item.has-warning { box-shadow: 0 0 0 2px #e7b2a4, var(--shadow-sm); }

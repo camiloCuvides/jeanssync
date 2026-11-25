@@ -17,18 +17,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/estilos.css?v=7">
+  <link rel="stylesheet" href="assets/css/estilos.css?v=11">
   <!-- Scripts (con "defer" se ejecutan en este orden al terminar de cargar la página):
        productos.js  → catálogo desde la base de datos y función StoreApi para hablar con PHP
        inventario.js → unidades por talla y carrito guardado en el navegador
        auth.js       → sesión del cliente/administrador y promesa StoreReady
        carrito.js    → menú, tarjetas de producto, carrito y avisos (toast)
        el último script es el propio de esta página (si lo tiene) -->
-  <script defer src="assets/js/datos/productos.js"></script>
-  <script defer src="assets/js/nucleo/inventario.js"></script>
-    <script defer src="assets/js/nucleo/auth.js"></script>
-  <script defer src="assets/js/nucleo/carrito.js"></script>
-  <script defer src="assets/js/paginas/inicio.js"></script>
+  <script defer src="assets/js/datos/productos.js?v=11"></script>
+  <script defer src="assets/js/nucleo/inventario.js?v=11"></script>
+    <script defer src="assets/js/nucleo/auth.js?v=11"></script>
+  <script defer src="assets/js/nucleo/carrito.js?v=11"></script>
+  <script defer src="assets/js/paginas/inicio.js?v=11"></script>
 </head>
 <body data-page="home" data-root="">
   <!-- ===== BARRA DE ANUNCIOS: los mensajes rotan cada 4,5 s (carrito.js) ===== -->
@@ -74,10 +74,12 @@
 
     <!-- ===== ACCESOS A LAS 3 COLECCIONES: tarjetas grandes con foto (#colecciones) ===== -->
     <section class="home-categories section-wrap" id="colecciones">
-      <div class="section-heading reveal">
+      <!-- Encabezado con el mismo estilo de las secciones: raya azul, línea vertical y descripción (.heading-detail) -->
+      <div class="section-heading heading-detail reveal">
         <div><span class="eyebrow">HECHO PARA TODOS</span><h2>Encuentra tu estilo.</h2></div>
-        <p>Tres colecciones. Un mismo amor por los buenos jeans.</p>
+        <p>Tres colecciones.<br>Un mismo amor por los buenos jeans.</p>
       </div>
+      <!-- Los tres cuadros miden lo mismo y quedan alineados arriba y abajo -->
       <div class="category-grid">
         <a class="category-tile reveal" href="paginas/caballero.html"><img src="https://images.unsplash.com/photo-1555689502-c4b22d76c56f?auto=format&fit=crop&w=1000&q=85" alt="Hombre con jeans azules"><span class="category-index">01 / COLECCIÓN</span><strong>Caballero</strong><span class="category-arrow" aria-hidden="true">↗</span></a>
         <a class="category-tile reveal" href="paginas/dama.html"><img src="https://images.unsplash.com/photo-1608370946545-7d93571b5593?auto=format&fit=crop&w=1000&q=85" alt="Mujer con jeans azules"><span class="category-index">02 / COLECCIÓN</span><strong>Dama</strong><span class="category-arrow" aria-hidden="true">↗</span></a>
@@ -88,10 +90,13 @@
     <!-- ===== MUESTRA DE CADA SECCIÓN: inicio.js pone 4 productos en cada data-home-collection ===== -->
     <!-- Caballero -->
     <section class="home-collection home-collection-alt" aria-labelledby="titulo-caballero">
+      <!-- Detalle del jean arriba a la derecha (solo decorativo; la foto y el recorte están en estilos.css, .denim-detail-caballero) -->
+      <span class="denim-detail denim-detail-caballero" aria-hidden="true"></span>
       <div class="section-wrap">
-        <div class="section-heading reveal">
+        <!-- Encabezado: título con raya azul, línea vertical y descripción (.heading-detail en estilos.css) -->
+        <div class="section-heading heading-detail reveal">
           <div><span class="eyebrow">01 / CABALLERO</span><h2 id="titulo-caballero">Jeans con carácter.</h2></div>
-          <p>Ajustados, rectos, holgados y más. Cortes clásicos para todos los días.</p>
+          <p>Ajustados, rectos, holgados y más.<br>Cortes clásicos para todos los días.</p>
         </div>
         <div class="product-grid" data-home-collection="caballero"></div>
         <div class="collection-cta reveal"><a class="button button-dark" href="paginas/caballero.html">Ver toda la colección caballero <span aria-hidden="true">↗</span></a></div>
@@ -100,10 +105,11 @@
 
     <!-- Dama -->
     <section class="home-collection" aria-labelledby="titulo-dama">
+      <span class="denim-detail denim-detail-dama" aria-hidden="true"></span>
       <div class="section-wrap">
-        <div class="section-heading reveal">
+        <div class="section-heading heading-detail reveal">
           <div><span class="eyebrow">02 / DAMA</span><h2 id="titulo-dama">Tu forma. Tu jean.</h2></div>
-          <p>Tiro alto, bota ancha, bota campana y más, para llevar a tu ritmo.</p>
+          <p>Tiro alto, bota ancha, bota campana y más.<br>Para llevar a tu ritmo.</p>
         </div>
         <div class="product-grid" data-home-collection="dama"></div>
         <div class="collection-cta reveal"><a class="button button-dark" href="paginas/dama.html">Ver toda la colección dama <span aria-hidden="true">↗</span></a></div>
@@ -112,10 +118,11 @@
 
     <!-- Niños -->
     <section class="home-collection home-collection-alt" aria-labelledby="titulo-ninos">
+      <span class="denim-detail denim-detail-ninos" aria-hidden="true"></span>
       <div class="section-wrap">
-        <div class="section-heading reveal">
-          <div><span class="eyebrow">03 / NIÑOS</span><h2 id="titulo-ninos">Pequeños estilos. Grandes planes.</h2></div>
-          <p>Jeans cómodos y resistentes para jugar, correr y descubrir.</p>
+        <div class="section-heading heading-detail reveal">
+          <div><span class="eyebrow">03 / NIÑOS</span><h2 id="titulo-ninos">Pequeños estilos.<br>Grandes planes.</h2></div>
+          <p>Jeans cómodos y resistentes<br>para jugar, correr y descubrir.</p>
         </div>
         <div class="product-grid" data-home-collection="ninos"></div>
         <div class="collection-cta reveal"><a class="button button-dark" href="paginas/ninos.html">Ver toda la colección niños <span aria-hidden="true">↗</span></a></div>

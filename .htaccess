@@ -1,0 +1,13 @@
+# =========================================================
+# JeansSync · .htaccess (lo lee Apache de XAMPP)
+# Hace que el navegador SIEMPRE pregunte al servidor si las páginas,
+# los estilos y los scripts cambiaron (Cache-Control: no-cache):
+#   - si no cambiaron, el servidor responde "304" y se usa la copia guardada;
+#   - si cambiaron, el navegador descarga la versión nueva.
+# Así cualquier cambio en el código se ve con solo recargar la página (F5).
+# =========================================================
+<IfModule mod_headers.c>
+    <FilesMatch "[.](html|css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
