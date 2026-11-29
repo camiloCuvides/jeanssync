@@ -2,7 +2,8 @@
 // =========================================================
 // JeansSync · Instalador de la base de datos
 // Uso: abrir http://localhost/jeanssync/api/instalar.php
-//      (o desde consola: C:\xampp\php\php.exe api\instalar.php)
+//      (o desde consola: C:\xampp\php\php.exe api\instalar.php  ·  en el servidor: php api/instalar.php)
+//      En el servidor, sin consola: define INSTALAR_CLAVE y abre /api/instalar.php?clave=ESA_CLAVE
 // Se puede ejecutar varias veces: no borra datos existentes.
 // =========================================================
 declare(strict_types=1);
@@ -11,17 +12,26 @@ require __DIR__ . '/datos_base.php';
 
 header('Content-Type: text/plain; charset=utf-8');
 
-// Solo desde el mismo computador.
-if (PHP_SAPI !== 'cli' && !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)) {
+// Solo desde el mismo computador, o desde internet con la clave INSTALAR_CLAVE del servidor.
+$claveInstalar = entorno('INSTALAR_CLAVE', '');
+$desdeLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true) && empty($_SERVER['HTTP_X_FORWARDED_FOR']);
+$conClave = $claveInstalar !== '' && hash_equals($claveInstalar, (string) ($_GET['clave'] ?? ''));
+if (PHP_SAPI !== 'cli' && !$desdeLocal && !$conClave) {
     http_response_code(403);
-    exit("El instalador solo se puede ejecutar desde el mismo computador.\n");
+    exit("El instalador solo se puede ejecutar desde el mismo computador o con la clave INSTALAR_CLAVE.\n");
 }
 
 $salida = [];
 try {
     // 1. Crear la base de datos.
-    $servidor = new PDO('mysql:host=' . DB_HOST . ';charset=utf8mb4', DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    $servidor->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci');
+    $servidor = new PDO('mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';charset=utf8mb4', DB_USER, DB_PASS, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    try {
+        $servidor->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci');
+    } catch (PDOException $sinPermiso) {
+        // En el servidor el usuario puede no tener permiso para crear bases: basta con que ya exista.
+        $servidor->query('SELECT 1 FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ' . $servidor->quote(DB_NAME))->fetchColumn()
+            or throw $sinPermiso;
+    }
     $salida[] = '✓ Base de datos "' . DB_NAME . '" lista.';
 
     // 2. Crear las tablas desde database/esquema.sql.
@@ -55,7 +65,7 @@ try {
     $hayAdmin = (int) $pdo->query("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin'")->fetchColumn();
     if ($hayAdmin === 0) {
         $pdo->prepare("INSERT INTO usuarios (nombre, correo, usuario, clave_hash, rol) VALUES ('Administrador', 'admin@jeanssync.co', 'admin', ?, 'admin')")
-            ->execute([password_hash('JeansSync#2026', PASSWORD_DEFAULT)]);
+            ->execute([password_hash(entorno('ADMIN_CLAVE', 'JeansSync#2026'), PASSWORD_DEFAULT)]);
         $salida[] = '✓ Administrador creado (usuario: admin).';
     } else {
         $salida[] = '✓ El administrador ya existía.';
@@ -68,11 +78,11 @@ try {
     }
     $salida[] = '✓ Carpeta de fotos lista: assets/img/productos';
     $salida[] = '';
-    $salida[] = 'Instalación terminada. Abre la tienda en http://localhost/jeanssync/';
+    $salida[] = 'Instalación terminada. Abre la tienda en ' . (APP_URL !== '' ? APP_URL : 'http://localhost/jeanssync/');
 } catch (Throwable $error) {
     http_response_code(500);
     $salida[] = '✗ Error: ' . $error->getMessage();
-    $salida[] = 'Verifica que MySQL esté encendido en el panel de XAMPP.';
+    $salida[] = 'Verifica que MySQL esté encendido y los datos DB_HOST, DB_PORT, DB_USER y DB_PASS.';
 }
 
 echo implode("\n", $salida) . "\n";
