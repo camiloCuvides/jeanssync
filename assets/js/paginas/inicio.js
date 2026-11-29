@@ -2,7 +2,7 @@
    ARCHIVO: assets/js/paginas/inicio.js   (solo en index.html)
    1. Pone 4 productos de cada sección en la página de inicio.
    2. Carrusel: lista "slides" (textos, fotos y enlaces de cada diapositiva),
-      cambio automático, pausa con el mouse y efecto de movimiento.
+      cambia solo cada 6,5 s (no se detiene con el mouse) y tiene efecto de movimiento.
    ================================================================== */
 (function () {
   'use strict';
@@ -60,19 +60,18 @@
     document.querySelector('[data-hero-prev]').addEventListener('click', () => showSlide(current - 1));
     document.querySelector('[data-hero-next]').addEventListener('click', () => showSlide(current + 1));
 
-    // La barra de progreso del punto activo marca el tiempo: al terminar, pasa a la siguiente diapositiva.
-    elements.dots.addEventListener('animationend', (event) => {
-      if (!reducedMotion && event.target.classList.contains('selected')) showSlide(current + 1);
-    });
-    if (reducedMotion) hero.classList.add('is-static');
-
-    // Pausa mientras el usuario mira o usa el carrusel, y cuando la pestaña no está visible.
-    const setPaused = (value) => hero.classList.toggle('is-paused', value);
-    hero.addEventListener('mouseenter', () => setPaused(true));
-    hero.addEventListener('mouseleave', () => setPaused(false));
-    hero.addEventListener('focusin', () => setPaused(true));
-    hero.addEventListener('focusout', () => setPaused(false));
-    document.addEventListener('visibilitychange', () => setPaused(document.hidden));
+    // Cambio AUTOMÁTICO: cada 6,5 s pasa a la siguiente diapositiva (mismo tiempo que la barra del punto activo).
+    // No se detiene con el mouse; solo se pausa cuando la pestaña no está visible.
+    // Si el usuario cambia de diapositiva con las flechas o los puntos, el tiempo vuelve a empezar.
+    const SLIDE_MS = 6500;
+    let shown = current;
+    let changedAt = Date.now();
+    window.setInterval(() => {
+      if (shown !== current) { shown = current; changedAt = Date.now(); }
+      if (document.hidden) { changedAt = Date.now(); return; }
+      if (Date.now() - changedAt >= SLIDE_MS) showSlide(current + 1);
+    }, 250);
+    document.addEventListener('visibilitychange', () => hero.classList.toggle('is-paused', document.hidden));
 
     // Efecto parallax suave del texto con el mouse.
     if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {

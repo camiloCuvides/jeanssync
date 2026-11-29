@@ -5,6 +5,7 @@
      - Alertas de inventario ......... renderAlerts() y revisión cada 20 s
      - Resumen ....................... renderStats()
      - Agregar producto .............. formulario, foto y unidades por talla
+     - Inventario detallado .......... tabla que se abre al hacer clic en la tarjeta "Inventario"
      - Lista de precios por sección .. renderTabs(), renderList(), guardar cambios
      - Pedidos ....................... renderOrders()
      - Otras acciones ................ restaurar catálogo y cerrar sesión
@@ -134,9 +135,11 @@
     // ---------- Resumen ----------
     function renderStats() {
       const stat = (label, value, note) => `<div class="stat"><span>${label}</span><strong>${value}</strong><small>${note}</small></div>`;
+      // La tarjeta Inventario es un botón: abre la tabla detallada del inventario
+      const statButton = (label, value, note) => `<button type="button" class="stat stat-button" data-open-inventory><span>${label}</span><strong>${value}</strong><small>${note} · Ver detalle ↗</small></button>`;
       $('[data-admin-stats]').innerHTML = [
         ...Object.entries(SECTIONS).map(([key, label]) => stat(label, summary.secciones[key], 'productos publicados')),
-        stat('Inventario', summary.unidades.toLocaleString('es-CO'), `unidades · ${summary.clientes} ${summary.clientes === 1 ? 'cliente' : 'clientes'}`),
+        statButton('Inventario', summary.unidades.toLocaleString('es-CO'), `unidades · ${summary.clientes} ${summary.clientes === 1 ? 'cliente' : 'clientes'}`),
         stat('Ventas', money(summary.ventas), `${summary.pedidos} ${summary.pedidos === 1 ? 'pedido' : 'pedidos'}`)
       ].join('');
     }
@@ -359,6 +362,68 @@
       window.location.href = page('login.html');
     });
 
+
+    // ---------- Tabla detallada del inventario (se abre al hacer clic en la tarjeta "Inventario") ----------
+    let inventoryModal;
+    // Crea la ventana una sola vez: filtro por sección, buscador, tabla y botón cerrar
+    function getInventoryModal() {
+      if (inventoryModal) return inventoryModal;
+      inventoryModal = document.createElement('dialog');
+      inventoryModal.className = 'inventory-modal';
+      inventoryModal.setAttribute('aria-labelledby', 'inventario-titulo');
+      inventoryModal.innerHTML = `<button type="button" class="modal-close" data-inv-close aria-label="Cerrar">×</button>
+        <div class="inv-head"><span class="eyebrow">INVENTARIO</span><h2 id="inventario-titulo">Inventario detallado</h2>
+          <div class="inv-filters">
+            <select data-inv-section aria-label="Sección"><option value="">Todas las secciones</option>${Object.entries(SECTIONS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>
+            <input type="search" data-inv-search placeholder="Buscar por nombre o referencia" aria-label="Buscar">
+          </div>
+          <div class="inv-summary" data-inv-summary></div>
+        </div>
+        <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Referencia</th><th>Producto</th><th>Sección</th><th>Unidades por talla</th><th class="num">Total</th><th class="num">Precio</th><th class="num">Valor en inventario</th><th>Estado</th></tr></thead><tbody data-inv-body></tbody></table></div>`;
+      document.body.appendChild(inventoryModal);
+      inventoryModal.addEventListener('click', (event) => {
+        if (event.target === inventoryModal || event.target.closest('[data-inv-close]')) inventoryModal.close();
+      });
+      inventoryModal.addEventListener('close', () => document.body.classList.remove('modal-open'));
+      inventoryModal.querySelector('[data-inv-section]').addEventListener('change', renderInventoryTable);
+      inventoryModal.querySelector('[data-inv-search]').addEventListener('input', renderInventoryTable);
+      return inventoryModal;
+    }
+
+    // Llena la tabla con los productos que coinciden con el filtro y calcula los totales
+    function renderInventoryTable() {
+      if (!inventoryModal) return;
+      const category = inventoryModal.querySelector('[data-inv-section]').value;
+      const query = inventoryModal.querySelector('[data-inv-search]').value.trim().toLowerCase();
+      const rows = catalog.all.filter((p) => (!category || p.category === category) && (!query || `${p.name} ${p.reference}`.toLowerCase().includes(query)));
+      let units = 0; let value = 0; let out = 0; let low = 0;
+      inventoryModal.querySelector('[data-inv-body]').innerHTML = rows.map((p) => {
+        const total = inventory.totalStock(p.id);
+        units += total; value += total * p.price;
+        const sizes = p.sizes.map((size) => {
+          const n = inventory.getStock(p.id, size);
+          const state = n === 0 ? ' is-out' : n <= lowLimit ? ' is-low' : '';
+          return `<span class="inv-size${state}" title="Talla ${escapeHtml(size)}: ${n} unidades"><b>${escapeHtml(size)}</b>${n}</span>`;
+        }).join('');
+        const hasLow = p.sizes.some((s) => { const n = inventory.getStock(p.id, s); return n > 0 && n <= lowLimit; });
+        const hasOut = p.sizes.some((s) => inventory.getStock(p.id, s) === 0);
+        const status = total === 0 ? '<span class="inv-badge is-out">Agotado</span>' : hasOut ? '<span class="inv-badge is-low">Tallas agotadas</span>' : hasLow ? '<span class="inv-badge is-low">Pocas unidades</span>' : '<span class="inv-badge is-ok">Disponible</span>';
+        if (total === 0) out += 1; else if (hasOut || hasLow) low += 1;
+        return `<tr><td>${escapeHtml(p.reference)}</td><td class="inv-product"><img src="${escapeHtml(p.image)}" alt="" loading="lazy">${escapeHtml(p.name)}</td><td>${SECTIONS[p.category]}</td><td><div class="inv-sizes">${sizes}</div></td><td class="num"><strong>${total}</strong></td><td class="num">${money(p.price)}</td><td class="num">${money(total * p.price)}</td><td>${status}</td></tr>`;
+      }).join('') || '<tr><td colspan="8" class="inv-empty">No hay productos con ese filtro.</td></tr>';
+      inventoryModal.querySelector('[data-inv-summary]').innerHTML = [
+        ['Productos', rows.length], ['Unidades', units.toLocaleString('es-CO')], ['Valor del inventario', money(value)], ['Con pocas unidades', low], ['Agotados', out]
+      ].map(([label, v]) => `<div><span>${label}</span><strong>${v}</strong></div>`).join('');
+    }
+
+    // Abre la ventana del inventario
+    function openInventory() {
+      const dialog = getInventoryModal();
+      renderInventoryTable();
+      document.body.classList.add('modal-open');
+      if (!dialog.open) dialog.showModal();
+    }
+
     // Vuelve a dibujar todo el panel
     function renderAll() {
       renderStats();
@@ -366,8 +431,11 @@
       renderTabs();
       renderList();
       renderOrders();
+      renderInventoryTable(); // si la tabla del inventario está abierta, se actualiza
     }
 
+    // Clic en la tarjeta Inventario → tabla detallada
+    $('[data-admin-stats]').addEventListener('click', (event) => { if (event.target.closest('[data-open-inventory]')) openInventory(); });
     renderStockInputs();
     try {
       await reload();
