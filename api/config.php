@@ -4,11 +4,28 @@
 // =========================================================
 declare(strict_types=1);
 
-// Datos de conexión de XAMPP (por defecto root sin clave).
-const DB_HOST = '127.0.0.1';
-const DB_NAME = 'jeanssync';
-const DB_USER = 'root';
-const DB_PASS = '';
+// Lee una variable de entorno (la define el panel del servidor). Si no existe, usa el valor
+// por defecto, que es el de XAMPP: así la tienda sigue funcionando igual en el computador.
+function entorno(string $nombre, string $porDefecto = ''): string
+{
+    $valor = getenv($nombre);
+    if ($valor === false || $valor === '') {
+        $valor = $_SERVER[$nombre] ?? $_ENV[$nombre] ?? '';
+    }
+    return ($valor === '' || $valor === null) ? $porDefecto : (string) $valor;
+}
+
+// Datos de conexión a MySQL. En XAMPP: 127.0.0.1, root sin clave.
+// En el servidor: DB_HOST, DB_PORT, DB_NAME, DB_USER y DB_PASS como variables de entorno.
+define('DB_HOST', entorno('DB_HOST', '127.0.0.1'));
+define('DB_PORT', (int) entorno('DB_PORT', '3306'));
+define('DB_NAME', entorno('DB_NAME', 'jeanssync'));
+define('DB_USER', entorno('DB_USER', 'root'));
+define('DB_PASS', entorno('DB_PASS', ''));
+
+// Dirección pública de la tienda (para el enlace de "¿Olvidaste tu clave?").
+// Ej: https://jeanssync.midominio.com/  · Vacío = se calcula sola.
+define('APP_URL', entorno('APP_URL', ''));
 
 // ---------- Correo (para "¿Olvidaste tu clave?") ----------
 // La tienda envía desde esta cuenta el enlace para cambiar la clave. El enlace llega al correo
@@ -17,11 +34,12 @@ const DB_PASS = '';
 // https://myaccount.google.com/apppasswords. Pon el Gmail en SMTP_USUARIO y esa clave de
 // 16 letras en SMTP_CLAVE. Mientras estén vacíos, "¿Olvidaste tu clave?" avisa que el envío
 // de correos no está configurado.
-const SMTP_HOST = 'smtp.gmail.com';
-const SMTP_PUERTO = 465;              // 465 = SSL · 587 = STARTTLS
-const SMTP_USUARIO = '';              // ej: 'tiendajeanssync@gmail.com'
-const SMTP_CLAVE = '';                // contraseña de aplicación (no la clave normal del correo)
-const CORREO_REMITENTE = 'JeansSync'; // nombre que verá el cliente
+// En el servidor se definen como variables de entorno: SMTP_HOST, SMTP_PUERTO, SMTP_USUARIO, SMTP_CLAVE.
+define('SMTP_HOST', entorno('SMTP_HOST', 'smtp.gmail.com'));
+define('SMTP_PUERTO', (int) entorno('SMTP_PUERTO', '465'));        // 465 = SSL · 587 = STARTTLS
+define('SMTP_USUARIO', entorno('SMTP_USUARIO', ''));               // ej: 'tiendajeanssync@gmail.com'
+define('SMTP_CLAVE', entorno('SMTP_CLAVE', ''));                   // contraseña de aplicación
+define('CORREO_REMITENTE', entorno('CORREO_REMITENTE', 'JeansSync')); // nombre que verá el cliente
 const ENLACE_MINUTOS = 30;            // minutos que sirve el enlace para cambiar la clave
 
 const ENVIO_GRATIS_DESDE = 250000;
@@ -43,7 +61,7 @@ function db(): PDO
     static $pdo = null;
     if ($pdo === null) {
         $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
             DB_USER,
             DB_PASS,
             [
@@ -92,11 +110,18 @@ function texto($valor, int $maximo): string
 }
 
 // ---------- Sesión ----------
+// true si el visitante entró por https (también detrás del proxy del servidor)
+function es_https(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
+    return strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
 function iniciar_sesion(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
         session_name('JEANSSYNC');
-        session_set_cookie_params(['path' => '/', 'httponly' => true, 'samesite' => 'Lax']);
+        session_set_cookie_params(['path' => '/', 'httponly' => true, 'secure' => es_https(), 'samesite' => 'Lax']);
         session_start();
     }
 }
@@ -193,10 +218,10 @@ header('Cache-Control: no-store');
 set_exception_handler(function (Throwable $error): void {
     error_log('[JeansSync] ' . $error->getMessage());
     if ($error instanceof PDOException && str_contains($error->getMessage(), 'Unknown database')) {
-        fallar('La base de datos no está instalada. Abre http://localhost/jeanssync/api/instalar.php', 500);
+        fallar('La base de datos no está instalada. Ejecuta api/instalar.php (ver DESPLIEGUE.md).', 500);
     }
     if ($error instanceof PDOException && str_contains($error->getMessage(), 'Connection refused')) {
-        fallar('No se pudo conectar a MySQL. Verifica que esté encendido en XAMPP.', 500);
+        fallar('No se pudo conectar a MySQL. Verifica que esté encendido y los datos DB_HOST/DB_USER/DB_PASS.', 500);
     }
     fallar('Ocurrió un error en el servidor. Intenta de nuevo.', 500);
 });

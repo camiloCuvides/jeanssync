@@ -47,7 +47,10 @@ function rechazar_ingreso(string $mensaje): void
 // Dirección de la tienda para armar el enlace del correo. Ej: http://localhost/jeanssync/
 function url_tienda(): string
 {
-    $protocolo = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    if (APP_URL !== '') {
+        return rtrim(APP_URL, '/') . '/';
+    }
+    $protocolo = es_https() ? 'https' : 'http';
     $carpeta = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'], 2)), '/'); // en Windows dirname puede devolver "\"
     return $protocolo . '://' . $_SERVER['HTTP_HOST'] . $carpeta . '/';
 }
