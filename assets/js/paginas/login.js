@@ -145,6 +145,7 @@
         host.innerHTML = pedidos.length
           ? `<ul class="order-list">${pedidos.map((order) => `<li><div><strong>${escapeHtml(order.id)}</strong><span>${new Date(order.creado.replace(' ', 'T')).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })} · ${order.lineas.reduce((sum, line) => sum + Number(line.cantidad), 0)} prendas · ${escapeHtml(order.ciudad)}</span></div><strong>${money(order.total)}</strong></li>`).join('')}</ul>`
           : '<p class="auth-note">Todavía no tienes pedidos. ¡Tu primer jean te espera!</p>';
+        if (pedidos.length) window.StoreClaims?.mount(host, pedidos);
       } catch (error) {
         host.innerHTML = `<p class="auth-note">${escapeHtml(error.message)}</p>`;
       }

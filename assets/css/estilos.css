@@ -886,3 +886,36 @@ a.forgot-back { display: block; text-align: center; }
   .inv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inv-head { padding: 20px 16px 12px; }
 }
+
+/* Reporte de ventas (panel admin, Pedidos recibidos) */
+.report-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0 0 18px; }
+.report-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.report-form input { min-height: 44px; padding: 0 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 12px; background: transparent; }
+
+/* Garantías y devoluciones (cliente en Mi cuenta y panel admin) */
+.claims { display: grid; gap: 12px; margin-top: 8px; }
+.claim-list, .claim-admin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.claim-list li, .claim-admin-list li { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid rgba(0,0,0,.1); border-radius: 14px; font-size: 14px; }
+.claim-list small { opacity: .7; }
+.claim-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.claim-state { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; background: #e6e9f2; }
+.claim-state.is-pendiente { background: #fdeccb; color: #7a4a00; }
+.claim-state.is-aprobada { background: #dbe8fb; color: #1d4380; }
+.claim-state.is-completada { background: #d7f0dc; color: #1f5f2c; }
+.claim-state.is-rechazada { background: #f7d9d3; color: #8a2a17; }
+.claim-reply { margin: 4px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.04); }
+.claim-grid { display: grid; gap: 4px; }
+.claim-reply-input { width: 100%; padding: 10px 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 12px; resize: vertical; }
+.claim-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.claim-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.claim-filter { padding: 8px 14px; border: 1px solid rgba(0,0,0,.15); border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; }
+.claim-filter.is-active { background: var(--ink); color: var(--white); border-color: var(--ink); }
+.claim-modal { width: min(520px, calc(100% - 32px)); border: 0; border-radius: var(--radius-lg, 20px); padding: 28px; box-shadow: var(--shadow-lg); }
+.claim-modal::backdrop { background: rgba(16, 29, 59, .55); backdrop-filter: blur(4px); }
+.claim-form { display: grid; gap: 14px; }
+.claim-form h2 { margin: 0; font-size: 22px; }
+.claim-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.claim-form select, .claim-form input[type=number], .claim-form textarea { min-height: 44px; padding: 8px 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 12px; background: transparent; font-weight: 400; }
+.claim-type { display: flex; gap: 18px; border: 0; padding: 0; margin: 0; }
+.claim-type label { display: flex; align-items: center; gap: 6px; }
+.claim-error { margin: 0; color: #a3301b; font-size: 13px; }

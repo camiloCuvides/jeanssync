@@ -92,3 +92,27 @@ CREATE TABLE IF NOT EXISTS recuperaciones (
   INDEX idx_usuario (usuario_id),
   CONSTRAINT fk_recuperacion_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Garantías y devoluciones que piden los clientes desde "Mis pedidos".
+-- api/solicitudes.php también la crea si la base se instaló antes de este módulo.
+CREATE TABLE IF NOT EXISTS solicitudes (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  codigo        VARCHAR(20)  NOT NULL UNIQUE,      -- ej: DEV-3F9A1C / GAR-7B20E4
+  tipo          ENUM('garantia','devolucion') NOT NULL,
+  pedido_id     VARCHAR(20)  NOT NULL,
+  detalle_id    INT UNSIGNED NOT NULL,
+  usuario_id    INT UNSIGNED NOT NULL,
+  cantidad      INT UNSIGNED NOT NULL,
+  motivo        VARCHAR(60)  NOT NULL,
+  descripcion   VARCHAR(500) NOT NULL DEFAULT '',
+  estado        ENUM('pendiente','aprobada','rechazada','completada') NOT NULL DEFAULT 'pendiente',
+  respuesta     VARCHAR(300) NOT NULL DEFAULT '',  -- mensaje del administrador al cliente
+  stock_devuelto TINYINT(1)  NOT NULL DEFAULT 0,   -- 1 = las unidades ya volvieron al inventario
+  creado        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  actualizado   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_usuario (usuario_id, creado),
+  INDEX idx_estado (estado, creado),
+  CONSTRAINT fk_solicitud_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE,
+  CONSTRAINT fk_solicitud_detalle FOREIGN KEY (detalle_id) REFERENCES pedido_detalle(id) ON DELETE CASCADE,
+  CONSTRAINT fk_solicitud_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+) ENGINE=InnoDB;

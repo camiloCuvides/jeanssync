@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/css/estilos.css?v=14">
+  <link rel="stylesheet" href="../assets/css/estilos.css?v=15">
   <!-- Scripts (con "defer" se ejecutan en este orden al terminar de cargar la página):
        productos.js  → catálogo desde la base de datos y función StoreApi para hablar con PHP
        inventario.js → unidades por talla y carrito guardado en el navegador
@@ -28,7 +28,8 @@
   <script defer src="../assets/js/nucleo/inventario.js?v=14"></script>
   <script defer src="../assets/js/nucleo/auth.js?v=14"></script>
   <script defer src="../assets/js/nucleo/carrito.js?v=14"></script>
-  <script defer src="../assets/js/paginas/admin.js?v=14"></script>
+  <script defer src="../assets/js/paginas/admin.js?v=15"></script>
+  <script defer src="../assets/js/paginas/solicitudes-admin.js?v=15"></script>
 </head>
 <!-- data-page="admin": esta página la controla assets/js/paginas/admin.js -->
 <body data-root="../" data-page="admin">
@@ -150,7 +151,24 @@
         <span class="admin-step">✓</span>
         <div><h2 id="titulo-pedidos">Pedidos recibidos</h2><p>Últimos pedidos guardados en la base de datos.</p></div>
       </div>
+      <!-- Reporte detallado de ventas: abre api/reporte_ventas.php en otra pestaña (imprimible / PDF) -->
+      <form class="report-form" action="../api/reporte_ventas.php" method="get" target="_blank">
+        <label>Desde <input type="date" name="desde"></label>
+        <label>Hasta <input type="date" name="hasta"></label>
+        <button class="button button-dark" type="submit">Generar reporte de ventas <span aria-hidden="true">→</span></button>
+      </form>
       <div data-admin-orders></div>
+    </section>
+
+    <!-- ===== GARANTÍAS Y DEVOLUCIONES: solicitudes de los clientes (lo dibuja solicitudes-admin.js con api/solicitudes.php) ===== -->
+
+    <section class="admin-card" aria-labelledby="titulo-solicitudes">
+      <div class="admin-card-head">
+        <span class="admin-step">↺</span>
+        <div><h2 id="titulo-solicitudes">Garantías y devoluciones</h2><p>Revisa las solicitudes de los clientes. Al completar una devolución, las prendas vuelven al inventario.</p></div>
+      </div>
+      <div class="claim-filters" data-claim-filters></div>
+      <div data-admin-claims><p class="admin-empty">Cargando solicitudes…</p></div>
     </section>
 
     <!-- ===== RESTAURAR CATÁLOGO: vuelve a los 60 productos de fábrica (acción "restaurar") ===== -->

@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $consulta = $pdo->prepare('SELECT id, nombre, ciudad, metodo_pago, total, estado, creado FROM pedidos WHERE usuario_id = ? ORDER BY creado DESC');
     $consulta->execute([$usuario['id']]);
     $pedidos = $consulta->fetchAll();
-    $detalle = $pdo->prepare('SELECT nombre_producto, talla, cantidad, precio_unitario FROM pedido_detalle WHERE pedido_id = ?');
+    $detalle = $pdo->prepare('SELECT id, nombre_producto, talla, cantidad, precio_unitario FROM pedido_detalle WHERE pedido_id = ?');
     foreach ($pedidos as &$pedido) {
         $detalle->execute([$pedido['id']]);
         $pedido['lineas'] = $detalle->fetchAll();
